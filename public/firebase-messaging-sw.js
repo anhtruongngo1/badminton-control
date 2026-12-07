@@ -2,6 +2,15 @@
 importScripts('https://www.gstatic.com/firebasejs/11.4.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/11.4.0/firebase-messaging-compat.js');
 
+// Kích hoạt ngay Service Worker để tránh lỗi "no active Service Worker" lần đầu đăng ký Push
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 const params = new URLSearchParams(self.location.search);
 const firebaseConfig = {
   apiKey: params.get('apiKey') || '',

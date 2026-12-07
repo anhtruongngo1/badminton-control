@@ -23,8 +23,12 @@ function getServiceAccountFromEnv(env) {
   }
 
   const projectId = (env.FIREBASE_PROJECT_ID || env.VITE_FIREBASE_PROJECT_ID || '').trim();
-  const clientEmail = (env.FIREBASE_CLIENT_EMAIL || '').trim();
-  const privateKey = (env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n').trim();
+  const clientEmail = (env.FIREBASE_CLIENT_EMAIL || '').replace(/^["']|["']$/g, '').trim();
+  const privateKey = (env.FIREBASE_PRIVATE_KEY || '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\\n/g, '\n')
+    .trim();
 
   if (!projectId || !clientEmail || !privateKey) {
     throw new Error(

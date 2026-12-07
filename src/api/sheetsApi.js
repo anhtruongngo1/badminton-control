@@ -64,8 +64,16 @@ async function demoUpdateFundCell({ rowNumber, memberName, monthIndex, value }) 
   if (!target) {
     throw new Error('Không tìm thấy dòng thành viên cần cập nhật.');
   }
-  target.months[monthIndex] =
+  const parsedVal =
     value === null || value === '' || value === undefined ? null : Number(value);
+  target.months[monthIndex] = parsedVal;
+
+  if (parsedVal === null && Array.isArray(data.fund.payments)) {
+    const normName = normalizeText(target.name);
+    data.fund.payments = data.fund.payments.filter(
+      (p) => !(normalizeText(p.memberName) === normName && Number(p.monthIndex) === Number(monthIndex))
+    );
+  }
 
   const next = recalculateDemoData(data);
   saveDemoData(next);

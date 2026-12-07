@@ -86,6 +86,44 @@ async function hashTokenId(token) {
   return token.replace(/[^a-zA-Z0-9]/g, '').slice(-32);
 }
 
+function waitForServiceWorkerActive(registration, timeoutMs = 15000) {
+  if (registration.active && registration.active.state === 'activated') {
+    return Promise.resolve(registration);
+  }
+
+  return new Promise((resolve, reject) => {
+    const sw = registration.installing || registration.waiting || registration.active;
+    if (!sw) {
+      reject(new Error('Không khởi tạo được Service Worker nhận thông báo.'));
+      return;
+    }
+
+    if (sw.state === 'activated') {
+      resolve(registration);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      sw.removeEventListener('statechange', onStateChange);
+      reject(new Error('Kích hoạt Service Worker quá lâu. Vui lòng thử bấm lại một lần nữa.'));
+    }, timeoutMs);
+
+    const onStateChange = () => {
+      if (sw.state === 'activated') {
+        clearTimeout(timer);
+        sw.removeEventListener('statechange', onStateChange);
+        resolve(registration);
+      } else if (sw.state === 'redundant') {
+        clearTimeout(timer);
+        sw.removeEventListener('statechange', onStateChange);
+        reject(new Error('Service Worker thông báo bị huỷ khi cài đặt. Vui lòng tải lại trang và thử lại.'));
+      }
+    };
+
+    sw.addEventListener('statechange', onStateChange);
+  });
+}
+
 async function registerMessagingServiceWorker() {
   if (!('serviceWorker' in navigator)) {
     throw new Error('Trình duyệt này không hỗ trợ Service Worker để nhận thông báo đẩy.');
@@ -106,7 +144,8 @@ async function registerMessagingServiceWorker() {
     { scope: '/firebase-cloud-messaging-push-scope' }
   );
 
-  await navigator.serviceWorker.ready;
+  // Chờ đúng registration này chuyển sang trạng thái 'activated' trước khi gọi PushManager.subscribe
+  await waitForServiceWorkerActive(registration);
   return registration;
 }
 

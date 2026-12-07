@@ -486,7 +486,9 @@ function handleUpdateFundCell_(payload) {
 
   if (rawValue === null || rawValue === '' || typeof rawValue === 'undefined') {
     targetCell.clearContent();
+    targetCell.clearNote();
     targetCell.setBackground('#ffffff');
+    deletePaymentLogsForCell_(ss, currentName || memberName, monthIndex);
   } else {
     var numValue = Number(rawValue);
     if (isNaN(numValue) || numValue < 0) {
@@ -773,6 +775,26 @@ function readPaymentLogs_(ss) {
   }
 
   return logs;
+}
+
+function deletePaymentLogsForCell_(ss, memberName, monthIndex) {
+  var sheet = findSheetByNormalizedName_(ss, ['lich su nop']);
+  if (!sheet) return;
+
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return;
+
+  var normTargetName = normalizeText_(memberName);
+  var display = sheet.getRange(2, 1, lastRow - 1, 3).getDisplayValues();
+
+  // Duyệt từ dưới lên để xoá không làm lệch chỉ số dòng
+  for (var i = display.length - 1; i >= 0; i--) {
+    var rowName = normalizeText_(display[i][1]);
+    var rowMonth = parseMonthHeader_(normalizeText_(display[i][2]));
+    if (rowName === normTargetName && rowMonth === Number(monthIndex)) {
+      sheet.deleteRow(i + 2);
+    }
+  }
 }
 
 function saveReceiptImageToDrive_(opts) {
