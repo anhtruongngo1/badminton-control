@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Subtle court arc -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="10"/>
+  <!-- Shuttlecock feathers -->
+  <g transform="translate(256,256) rotate(-32) translate(-256,-256)">
+    <path d="M188 122 L236 286 L276 286 L324 122 Z" fill="rgba(255,255,255,0.92)" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+    <line x1="256" y1="122" x2="256" y2="286" stroke="#059669" stroke-width="10" stroke-linecap="round"/>
+    <line x1="220" y1="126" x2="246" y2="286" stroke="#059669" stroke-width="8" stroke-linecap="round"/>
+    <line x1="292" y1="126" x2="266" y2="286" stroke="#059669" stroke-width="8" stroke-linecap="round"/>
+    <line x1="205" y1="192" x2="307" y2="192" stroke="#059669" stroke-width="8" stroke-linecap="round"/>
+    <line x1="219" y1="238" x2="293" y2="238" stroke="#059669" stroke-width="8" stroke-linecap="round"/>
+    <!-- Cork base -->
+    <path d="M222 292 L290 292 L290 326 C290 356 274 378 256 378 C238 378 222 356 222 326 Z" fill="#fef3c7" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="220" y="284" width="72" height="22" rx="8" fill="#fbbf24"/>
+  </g>
+</svg>

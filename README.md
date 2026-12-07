@@ -178,5 +178,31 @@ Thư mục đầu ra là `dist/`.
   ```
   Mở `http://localhost:4173` (lưu ý PWA đầy đủ hoạt động trên `localhost` hoặc tên miền `HTTPS` như Vercel/Netlify).
 
-#   b a d m i n t o n - c o n t r o l  
+---
+
+## Firebase Backend & Push Notification (Miễn phí 100% gói Spark)
+
+Dự án hoạt động theo kiến trúc **Song song (Hybrid)** hoàn toàn miễn phí trên **Firebase Spark (0đ, không cần thẻ tín dụng)**:
+- **Google Sheet + Google Drive (Apps Script)**: lưu sổ sách 3 tab chính & ảnh bill chuyển khoản.
+- **Firebase Firestore + FCM**: lưu danh sách thiết bị bật chuông (`fcmTokens`), lịch sử nộp (`paymentReceipts`) và gửi **Push Notification** không giới hạn.
+- **API `/api/push` ([api/push.js](api/push.js))**: chạy miễn phí trên **Vercel Serverless Functions** (và chạy trực tiếp dưới local khi `npm run dev`) để ký xác thực Service Account & gọi FCM HTTP v1 API. *(Dự án vẫn có sẵn thư mục `functions/` nếu sau này bạn muốn chuyển sang Firebase Blaze Cloud Functions).*
+
+### Các bước kích hoạt trên gói Firebase Spark (0đ)
+
+1. **Bật Firestore Database** trên [Firebase Console](https://console.firebase.google.com/) (region `asia-southeast1` - Singapore).
+2. **Dán Firestore Rules**:
+   - Trong **Firestore → tab Rules**, copy toàn bộ nội dung file [`firestore.rules`](firestore.rules) dán vào và bấm **Publish**.
+3. **Lấy Service Account Key (miễn phí)**:
+   - Vào **Project Settings → tab Service accounts → bấm Generate new private key** → tải file `.json`.
+   - Mở file `.json` đó, copy 2 dòng dán vào `.env` (và khai báo tương tự trên Vercel Environment Variables):
+     - `client_email` → `FIREBASE_CLIENT_EMAIL=...`
+     - `private_key` → `FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"`
+4. **Kiểm tra ngay trên máy & Deploy lên Vercel**:
+   - Khởi động lại `npm run dev` → bấm biểu tượng **🔔** trên góc phải web → **Bật thông báo đẩy** → bấm **Gửi thông báo thử về máy này** để nhận Push Notification ngay trên localhost!
+   - Khi deploy lên **Vercel**, nhớ thêm đủ biến `VITE_*` + `FIREBASE_CLIENT_EMAIL` + `FIREBASE_PRIVATE_KEY` trong *Settings → Environment Variables*.
+   - *Lưu ý trên iPhone/iPad:* cần cài PWA ra Màn hình chính trước (*Safari → Chia sẻ → Thêm vào MH chính*), sau đó mở app từ màn hình chính rồi mới bật chuông.
+
+
+#   b a d m i n t o n - c o n t r o l 
+ 
  
